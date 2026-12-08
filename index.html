@@ -4,179 +4,70 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>AI 情緒分析助手</title>
-<style>
-  :root {
-    --bg: #0b0d17;
-    --bg-soft: #141826;
-    --card: #171b2c;
-    --card-2: #1d2236;
-    --border: #2a3050;
-    --text: #e7e9f3;
-    --muted: #9aa0bd;
-    --accent: #7c5cff;
-    --accent-2: #ff5ca8;
-    --green: #3ddc97;
-    --red: #ff6b6b;
-    --shadow: 0 10px 40px rgba(0,0,0,.35);
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: radial-gradient(1200px 600px at 80% -10%, rgba(124,92,255,.18), transparent 60%),
-                radial-gradient(900px 500px at 0% 0%, rgba(255,92,168,.12), transparent 55%),
-                var(--bg);
-    color: var(--text);
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-  }
-  .wrap { max-width: 900px; margin: 0 auto; padding: 40px 20px 80px; }
-  header { text-align: center; margin-bottom: 36px; }
-  .badge {
-    display: inline-block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
-    color: var(--muted); border: 1px solid var(--border); border-radius: 999px;
-    padding: 5px 12px; margin-bottom: 16px; background: var(--bg-soft);
-  }
-  h1 { font-size: clamp(28px, 5vw, 44px); margin: 8px 0 10px; line-height: 1.1; }
-  h1 .grad {
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .sub { color: var(--muted); font-size: 17px; max-width: 620px; margin: 0 auto; }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-    padding: 24px; box-shadow: var(--shadow); margin-bottom: 24px;
-  }
-  .card h2 { margin: 0 0 4px; font-size: 20px; }
-  .card .hint { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
-  .demo-live {
-    border: 1px solid rgba(124,92,255,.4);
-    background: linear-gradient(180deg, rgba(124,92,255,.08), rgba(255,92,168,.04));
-  }
-  textarea {
-    width: 100%; min-height: 90px; resize: vertical; border-radius: 12px;
-    border: 1px solid var(--border); background: var(--bg-soft); color: var(--text);
-    padding: 14px; font-size: 15px; font-family: inherit; outline: none;
-  }
-  textarea:focus { border-color: var(--accent); }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
-  button {
-    border: none; cursor: pointer; border-radius: 10px; padding: 11px 18px;
-    font-size: 15px; font-weight: 600; color: white;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    transition: transform .08s ease, opacity .2s ease;
-  }
-  button:hover { transform: translateY(-1px); }
-  button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-  .chip {
-    background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
-    border-radius: 999px; padding: 7px 13px; font-size: 13px; cursor: pointer;
-  }
-  .chip:hover { color: var(--text); border-color: var(--accent); }
-  .status { font-size: 14px; color: var(--muted); margin-top: 14px; min-height: 20px; }
-  .bar { height: 6px; border-radius: 4px; background: var(--bg-soft); overflow: hidden; margin-top: 10px; display: none; }
-  .bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .3s ease; }
-  .result { margin-top: 18px; display: none; }
-  .verdict { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; }
-  .dot { width: 14px; height: 14px; border-radius: 50%; }
-  .meter { margin-top: 12px; }
-  .meter .track { height: 10px; border-radius: 6px; background: var(--bg-soft); overflow: hidden; }
-  .meter .fill { height: 100%; width: 0%; transition: width .5s ease; }
-  .meter .lbl { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
-  .mini {
-    background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
-  }
-  .mini .emoji { font-size: 24px; }
-  .mini h3 { margin: 8px 0 6px; font-size: 16px; }
-  .mini p { margin: 0; color: var(--muted); font-size: 14px; }
-  .mini .tag { display:inline-block; margin-top:10px; font-size:12px; color: var(--accent); border:1px solid var(--border); border-radius:999px; padding:3px 9px; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
-  td .y { color: var(--green); } td .n { color: var(--red); }
-  code {
-    background: var(--bg-soft); border: 1px solid var(--border); border-radius: 6px;
-    padding: 1px 6px; font-size: 13px; font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  }
-  pre {
-    background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px;
-    padding: 16px; overflow-x: auto; font-size: 13px; line-height: 1.5;
-    font-family: ui-monospace, "SF Mono", Menlo, monospace; color: #cdd3f0;
-  }
-  a { color: var(--accent); }
-  footer { text-align: center; color: var(--muted); font-size: 14px; margin-top: 10px; }
-  .note { font-size: 13px; color: var(--muted); }
-  .history-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
-  .history-toolbar h2 { margin: 0; }
-  .history-scroll { overflow-x: auto; }
-  .history-table { min-width: 640px; table-layout: fixed; }
-  .history-table th:nth-child(1) { width: 165px; }
-  .history-table th:nth-child(3), .history-table th:nth-child(4) { width: 90px; }
-  .history-table th:nth-child(5) { width: 80px; }
-  .history-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .history-delete { padding: 7px 12px; font-size: 14px; }
-  .history-empty { text-align: center; color: var(--muted); padding: 24px 10px; }
-  .history-notice { color: #ffcf70; font-size: 14px; }
-</style>
+<meta name="theme-color" content="#274fbd" />
+<link rel="stylesheet" href="./app.css" />
 </head>
 <body>
-<div class="wrap">
-
-  <header>
-    <span class="badge">靜態 Space · 直接在瀏覽器中執行</span>
-    <h1><span class="grad">AI 情緒分析助手</span></h1>
-    <p class="sub">透過 Hugging Face 靜態 Space，在瀏覽器中即時執行機器學習模型。往下試試看吧！</p>
-  </header>
-
-  <!-- LIVE ML DEMO -->
-  <section class="card demo-live">
-    <h2>🤖 即時情緒分析，完全在你的瀏覽器中執行</h2>
-    <p class="hint">不需要伺服器。DistilBERT 模型（約 67&nbsp;MB）會從 Hugging Face Hub 的內容傳遞網路下載，
-    並透過 <a href="https://huggingface.co/docs/transformers.js" target="_blank" rel="noopener">Transformers.js</a>
-    執行（使用 WebGPU，無法使用時改用 WASM）。首次使用會下載模型，之後會使用快取。</p>
-    <p class="hint">請輸入英文句子，AI 將自動判斷文字的正面或負面情緒。</p>
-
-    <textarea id="input" placeholder="請輸入英文句子…" aria-label="要分析的英文句子">I love how simple Hugging Face Spaces make it to share ML demos.</textarea>
-
-    <div class="row">
-      <button id="run" disabled>開始分析</button>
-      <span class="chip" data-ex="I absolutely love this, best thing ever.">正面情緒 😊</span>
-      <span class="chip" data-ex="This is the worst experience I've had in years.">負面情緒 😠</span>
-      <span class="chip" data-ex="The package arrived on Tuesday.">😐 偏中性的範例</span>
-    </div>
-
-    <div class="bar" id="bar"><i></i></div>
-    <div class="status" id="status">正在載入模型…</div>
-
-    <div class="result" id="result">
-      <div class="verdict"><span class="dot" id="dot"></span><span id="label"></span></div>
-      <div class="meter">
-        <div class="lbl"><span>信心分數</span><span id="score"></span></div>
-        <div class="track"><div class="fill" id="fill"></div></div>
+<a class="skip" href="#main">跳至主要內容</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 17h4l3-8 5 15 4-12 3 5h3"/></svg></span>AI 情緒分析助手</a>
+    <nav aria-label="主要導覽"><a href="#analyze">文字分析</a><a href="#history-title">歷史紀錄</a><a href="#about">關於模型</a></nav>
+  </div>
+</header>
+<main id="main">
+  <div class="intro">
+    <div><h1>讀懂文字裡的情緒。</h1><p>從一句評論開始，看看文字偏向正面還是負面，<br>讓每一次感受都有跡可循。</p></div>
+    <span class="local-note">文字分析與紀錄都留在此瀏覽器</span>
+  </div>
+  <div class="workspace" id="analyze">
+    <section class="composer" aria-labelledby="input-title">
+      <div class="section-heading"><h2 id="input-title">寫下想分析的文字</h2><span class="small-label" lang="en">DistilBERT</span></div>
+      <label class="field-label" for="input">英文句子或評論</label>
+      <textarea id="input" aria-describedby="input-help" placeholder="例如：This little moment made my day.">I love how simple Hugging Face Spaces make it to share ML demos.</textarea>
+      <div class="input-meta" id="input-help"><span>此模型適用於英文，僅區分正面與負面</span><span>Ctrl / ⌘ + Enter</span></div>
+      <div class="examples"><span>試試看</span>
+        <button type="button" class="chip" data-ex="I absolutely love this, best thing ever.">正面評論</button>
+        <button type="button" class="chip" data-ex="This is the worst experience I've had in years.">負面評論</button>
+        <button type="button" class="chip" data-ex="The package arrived on Tuesday.">偏中性句子</button>
       </div>
-    </div>
-  </section>
-
-  <section class="card" aria-labelledby="history-title">
-    <div class="history-toolbar">
-      <h2 id="history-title">歷史分析紀錄</h2>
-      <button id="clear-history" type="button" disabled>清空全部紀錄</button>
-    </div>
-    <p class="hint">保留最近 100 筆分析紀錄，最新紀錄顯示在最上方。紀錄僅儲存在目前瀏覽器，時間依裝置時區顯示。</p>
-    <p id="history-notice" class="history-notice" role="status" hidden></p>
-    <div class="history-scroll" role="region" aria-label="歷史分析紀錄表格" tabindex="0">
-      <table class="history-table" aria-labelledby="history-title">
-        <thead>
-          <tr><th scope="col">分析時間</th><th scope="col">輸入文字</th><th scope="col">分析結果</th><th scope="col">信心分數</th><th scope="col">操作</th></tr>
-        </thead>
-        <tbody id="history-body">
-          <tr><td colspan="5" class="history-empty">目前尚無分析紀錄</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
+      <button id="run" class="run" type="button" disabled>開始分析</button>
+      <div class="bar" id="bar" aria-hidden="true"><i></i></div>
+      <div class="status" id="status" role="status" aria-live="polite">正在載入模型，首次使用需要下載約 67 MB…</div>
+    </section>
+    <section class="analysis" aria-labelledby="result-title">
+      <div class="section-heading"><h2 id="result-title">情緒分析結果</h2><span id="result-kind" class="small-label">等待分析</span></div>
+      <div class="result-empty" id="result-empty"><div class="empty-spectrum" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>分析完成後，在這裡查看情緒分布。</div>
+      <div class="result" id="result" hidden>
+        <div class="verdict"><span class="dot" id="dot" aria-hidden="true"></span><span id="label"></span></div>
+        <div class="confidence-number" id="score"></div><div class="confidence-caption">模型對此分類的信心分數</div>
+        <div class="meters">
+          <div class="meter"><div class="lbl"><span class="positive-text">正面情緒</span><span id="positive-score">0.0%</span></div><div class="track" id="positive-meter" role="progressbar" aria-label="正面情緒信心分數" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill positive-fill" id="positive-fill"></div></div></div>
+          <div class="meter"><div class="lbl"><span class="negative-text">負面情緒</span><span id="negative-score">0.0%</span></div><div class="track" id="negative-meter" role="progressbar" aria-label="負面情緒信心分數" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill negative-fill" id="negative-fill"></div></div></div>
+        </div>
+      </div>
+      <p class="result-note">信心分數反映模型判斷，不代表文字的情緒強度。偏中性句子仍會歸入其中一類。</p>
+    </section>
+  </div>
+  <div class="lower-grid">
+    <section class="history-panel" aria-labelledby="history-title">
+      <div class="history-toolbar"><h2 id="history-title">歷史分析紀錄</h2><button id="clear-history" class="quiet-button" type="button" disabled>清空全部紀錄</button></div>
+      <p class="hint">自動保留最近 100 筆，重新開啟此瀏覽器也能回顧。時間依裝置時區顯示。</p>
+      <p id="history-notice" class="history-notice" role="status" hidden></p>
+      <div class="history-scroll" role="region" aria-label="歷史分析紀錄表格，可左右捲動" tabindex="0">
+        <table class="history-table" aria-labelledby="history-title"><thead><tr><th scope="col">分析時間</th><th scope="col">輸入文字</th><th scope="col">結果</th><th scope="col">信心分數</th><th scope="col">操作</th></tr></thead><tbody id="history-body"><tr><td colspan="5" class="history-empty">目前尚無分析紀錄</td></tr></tbody></table>
+      </div>
+    </section>
+    <section class="stats-panel" aria-labelledby="stats-title">
+      <div class="section-heading"><h2 id="stats-title">你的情緒分布</h2><span class="small-label">依紀錄筆數</span></div>
+      <div class="donut-wrap"><div id="stats-chart" class="donut" role="img" aria-label="尚無分析紀錄"></div><div class="donut-center" aria-hidden="true"><strong id="stats-total">0</strong><span>筆分析紀錄</span></div></div>
+      <div class="stat-row"><span class="stat-name positive-text"><span class="dot positive-fill" aria-hidden="true"></span>正面情緒</span><strong id="stats-positive">0 筆</strong><span id="stats-positive-pct">0.0%</span></div>
+      <div class="stat-row"><span class="stat-name negative-text"><span class="dot negative-fill" aria-hidden="true"></span>負面情緒</span><strong id="stats-negative">0 筆</strong><span id="stats-negative-pct">0.0%</span></div>
+      <p class="stats-note" id="stats-note">完成第一次分析，即可建立你的情緒分布。</p>
+    </section>
+  </div>
+  <details class="about" id="about"><summary>關於模型與 Hugging Face Spaces</summary><div class="about-content">
+    <section class="card"><h2>分析如何運作？</h2><p>使用原有的 Xenova/distilbert-base-uncased-finetuned-sst-2-english，透過 Transformers.js 在瀏覽器進行推論。首次載入會連線下載程式與模型，之後由瀏覽器管理快取；輸入文字不會傳送到推論伺服器。這是英文二元分類模型，不支援中性分類。</p><p>歷史紀錄以 LocalStorage 儲存在目前網站與瀏覽器中。使用無痕模式、清除網站資料或更換裝置後，紀錄可能無法保留。</p></section>
   <!-- WHAT IS A SPACE -->
   <section class="card">
     <h2>🧬 什麼是 Space？</h2>
@@ -260,12 +151,9 @@ pinned: false
     </div>
   </section>
 
-  <footer>
-    <p>使用 <code>hf</code> 命令列工具建置與部署 · 靜態 Space ·
-       模型：<code>Xenova/distilbert-base-uncased-finetuned-sst-2-english</code></p>
-  </footer>
-
-</div>
+  </div></details>
+</main>
+<footer><p>AI 情緒分析助手 · 在自己的裝置上，理解文字。</p><p>以 DistilBERT 與 Transformers.js 提供分析</p></footer>
 
 <script type="module">
   import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
@@ -282,7 +170,8 @@ pinned: false
   const dotEl    = document.getElementById('dot');
   const labelEl  = document.getElementById('label');
   const scoreEl  = document.getElementById('score');
-  const fillEl   = document.getElementById('fill');
+  const emptyResultEl = document.getElementById('result-empty');
+  const resultKindEl = document.getElementById('result-kind');
   const historyBody = document.getElementById('history-body');
   const clearHistoryEl = document.getElementById('clear-history');
   const historyNotice = document.getElementById('history-notice');
@@ -332,6 +221,7 @@ pinned: false
   }
 
   function renderHistory() {
+    renderStatistics();
     historyBody.replaceChildren();
     clearHistoryEl.disabled = history.length === 0;
     if (!history.length) {
@@ -371,6 +261,29 @@ pinned: false
     }
   }
 
+  function renderStatistics() {
+    const total = history.length;
+    const positive = history.filter(item => item.positive).length;
+    const negative = total - positive;
+    const positivePct = total ? positive / total * 100 : 0;
+    const negativePct = total ? negative / total * 100 : 0;
+    const chart = document.getElementById('stats-chart');
+    chart.style.background = total
+      ? `conic-gradient(var(--green) 0% ${positivePct}%, var(--red) ${positivePct}% 100%)`
+      : 'var(--border)';
+    chart.setAttribute('aria-label', total
+      ? `共 ${total} 筆分析紀錄，正面 ${positive} 筆（${positivePct.toFixed(1)}%），負面 ${negative} 筆（${negativePct.toFixed(1)}%）`
+      : '尚無分析紀錄');
+    document.getElementById('stats-total').textContent = String(total);
+    document.getElementById('stats-positive').textContent = `${positive} 筆`;
+    document.getElementById('stats-negative').textContent = `${negative} 筆`;
+    document.getElementById('stats-positive-pct').textContent = `${positivePct.toFixed(1)}%`;
+    document.getElementById('stats-negative-pct').textContent = `${negativePct.toFixed(1)}%`;
+    document.getElementById('stats-note').textContent = total
+      ? '依目前保留的紀錄計算；刪除紀錄後會同步更新。'
+      : '完成第一次分析，即可建立你的情緒分布。';
+  }
+
   function addHistory(text, positive, score) {
     history.unshift({
       id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
@@ -391,7 +304,11 @@ pinned: false
 
   // Example chips
   document.querySelectorAll('.chip[data-ex]').forEach(c => {
-    c.addEventListener('click', () => { inputEl.value = c.dataset.ex; if (classifier) run(); });
+    c.addEventListener('click', () => {
+      if (isAnalyzing) return;
+      inputEl.value = c.dataset.ex;
+      if (classifier) run();
+    });
   });
 
   async function init() {
@@ -426,30 +343,53 @@ pinned: false
 
   async function run(recordHistory = true) {
     const text = inputEl.value.trim();
-    if (!text || !classifier || isAnalyzing) return;
+    if (!classifier || isAnalyzing) return;
+    if (!text) {
+      statusEl.textContent = '請先輸入要分析的英文句子。';
+      return;
+    }
     isAnalyzing = true;
     runEl.disabled = true;
+    resultEl.hidden = true;
+    emptyResultEl.hidden = false;
+    resultKindEl.textContent = '分析中';
+    resultEl.setAttribute('aria-busy', 'true');
     statusEl.textContent = '正在分析…';
     try {
       const out = await classifier(text);
       const { label, score } = out[0];
+      if (!['POSITIVE', 'NEGATIVE'].includes(label?.toUpperCase()) ||
+          !Number.isFinite(score) || score < 0 || score > 1) {
+        throw new Error('模型回傳的分類或信心分數無效，請重試。');
+      }
       const positive = label.toUpperCase() === 'POSITIVE';
       const pct = (score * 100).toFixed(1);
 
       dotEl.style.background = positive ? 'var(--green)' : 'var(--red)';
       labelEl.textContent = positive ? '正面情緒 😊' : '負面情緒 😠';
       scoreEl.textContent = pct + '%';
-      fillEl.style.width = pct + '%';
-      fillEl.style.background = positive ? 'var(--green)' : 'var(--red)';
-      resultEl.style.display = 'block';
-      statusEl.textContent = '✅ 分析完成 — 推論過程完全在你的裝置上執行。';
+      // SST-2 has exactly two softmax classes; their probabilities sum to one.
+      const positiveScore = positive ? score : 1 - score;
+      const negativeScore = 1 - positiveScore;
+      for (const [name, value] of [['positive', positiveScore], ['negative', negativeScore]]) {
+        const percent = (value * 100).toFixed(1);
+        document.getElementById(`${name}-score`).textContent = percent + '%';
+        document.getElementById(`${name}-fill`).style.width = percent + '%';
+        document.getElementById(`${name}-meter`).setAttribute('aria-valuenow', percent);
+      }
+      resultEl.hidden = false;
+      emptyResultEl.hidden = true;
+      resultKindEl.textContent = recordHistory ? '本次分析' : '初始範例（不計入紀錄）';
+      statusEl.textContent = `分析完成：${positive ? '正面' : '負面'}情緒，信心分數 ${pct}%。推論在此裝置上執行。`;
       if (recordHistory) addHistory(text, positive, score);
     } catch (err) {
+      resultKindEl.textContent = '分析失敗';
       statusEl.textContent = '⚠️ 推論失敗：' + (err?.message || err);
       console.error(err);
     } finally {
       isAnalyzing = false;
       runEl.disabled = false;
+      resultEl.setAttribute('aria-busy', 'false');
     }
   }
 

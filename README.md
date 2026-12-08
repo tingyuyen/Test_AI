@@ -36,5 +36,16 @@ hf repos create <you>/spaces-capabilities-demo --type space --space-sdk static -
 hf upload   <you>/spaces-capabilities-demo . --repo-type space
 ```
 
-The whole app is a single [`index.html`](index.html) — open it to see how the in-browser
-model is loaded and run.
+The app uses [`index.html`](index.html) for the interface and in-browser model logic,
+with [`app.css`](app.css) for the responsive visual design.
+
+## 情緒分析功能增強
+
+- 同時顯示正面與負面信心分數及視覺化進度條。
+- 以 LocalStorage 保留最近 100 筆分析紀錄，支援刪除及確認後清空。
+- 以圓環圖統計已儲存紀錄的正負面筆數與比例。
+- 支援桌面及手機配置、鍵盤操作與減少動畫偏好。
+- 沿用原本 DistilBERT、Transformers.js 與靜態 Space，不需要後端、資料庫或新增套件。
+
+設計參考 Anthropic 的 [frontend-design Skill](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md)。
+引用規範、實作細節與驗證方式請見[作業繳交說明](作業繳交說明.md)。
